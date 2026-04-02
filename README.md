@@ -39,7 +39,7 @@ Mulai dari [docs/INDEX.md](docs/INDEX.md) untuk melihat daftar lengkap endpoint 
 
 ## Autentikasi
 
-> **PENTING:** File `.env` **tidak tersedia di project ini** dan **tidak di-commit ke repository**.
+> **PENTING:** File `.env` **tidak di-commit ke repository**, namun tersedia secara lokal di folder project masing-masing.
 
 Setiap koneksi ke Odoo yang berbeda memiliki folder dan file `.env`-nya masing-masing. Struktur per-koneksi:
 
@@ -52,6 +52,8 @@ Format isi file `.env`:
 
 ```env
 TOKEN=<base64 dari username:password>
+BASE_URL="https://odoo.example.com/"
+URL_DOC="https://odoo.example.com/rest/docs?template=docs_standalone"
 ```
 
 Gunakan sebagai header HTTP:
@@ -60,7 +62,26 @@ Gunakan sebagai header HTTP:
 Authorization: Basic <TOKEN>
 ```
 
-**AI tidak memiliki akses ke file `.env` secara otomatis.** Pengguna harus menyediakan nilai `TOKEN` secara langsung di chat window setiap kali memulai sesi atau berpindah koneksi Odoo.
+**AI wajib membaca file `.env` secara langsung** dari folder project yang aktif/relevan untuk mendapatkan nilai `TOKEN`, `BASE_URL`, dan `URL_DOC`. Jangan meminta pengguna menyediakan token secara manual.
+
+### Cara Membaca `.env` di Python
+
+```python
+def load_env(path):
+    env = {}
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env[k.strip()] = v.strip().strip('"')
+    return env
+
+# Sesuaikan path ke folder project yang aktif, contoh:
+env = load_env("/home/andhit-r/antum-project/odoo-ypii-mcp/.env")
+TOKEN = env["TOKEN"]
+BASE_URL = env["BASE_URL"].rstrip("/")
+```
 
 ---
 
@@ -79,7 +100,7 @@ URL_DOC="https://odoo.example.com/rest/docs?template=docs_standalone"
 - Memverifikasi parameter, tipe data, dan format request yang tepat
 - Mengeksplorasi resource atau model Odoo yang belum terdokumentasi di sini
 
-Ketika pengguna memberikan nilai `URL_DOC`, AI harus menggunakannya sebagai referensi utama untuk endpoint yang tidak ditemukan di `docs/`.
+Nilai `URL_DOC` dibaca dari file `.env` di folder project yang aktif. AI harus menggunakannya sebagai referensi utama untuk endpoint yang tidak ditemukan di `docs/`.
 
 ---
 
