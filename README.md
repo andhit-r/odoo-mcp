@@ -1,0 +1,107 @@
+# Odoo MCP — AI Agent API Reference
+
+Project ini bertujuan menjadi **panduan referensi bagi AI** agar dapat berinteraksi dengan server Odoo melalui REST API secara efektif. Semua informasi di sini ditujukan untuk membantu AI memahami endpoint yang tersedia, cara autentikasi, format request/response, dan batasan operasional yang harus dipatuhi.
+
+Server target: `https://odoo.cantum-ypii.com`
+
+---
+
+## Tujuan Project
+
+- Menyediakan dokumentasi API Odoo (MuK REST) yang siap dikonsumsi oleh AI agent
+- Menjadi referensi tentang cara membaca, menulis, menghapus, dan memanggil method di Odoo melalui HTTP
+- Memastikan AI bertindak dengan aman dan tidak melakukan operasi destruktif tanpa persetujuan eksplisit dari pengguna
+
+---
+
+## Struktur Dokumentasi
+
+```
+odoo-mcp/
+├── .env                  ← Kredensial autentikasi (TOKEN)
+├── README.md             ← File ini
+└── docs/
+    ├── INDEX.md          ← Indeks semua endpoint Model API
+    └── model/
+        ├── search.md         GET  /api/v1/search
+        ├── name.md           GET  /api/v1/name
+        ├── read.md           GET  /api/v1/read
+        ├── search_read.md    GET  /api/v1/search_read
+        ├── read_group.md     GET  /api/v1/read_group
+        ├── create.md         POST /api/v1/create
+        ├── write.md          PUT  /api/v1/write
+        ├── unlink.md         DELETE /api/v1/unlink
+        └── call.md           POST /api/v1/call
+```
+
+Mulai dari [docs/INDEX.md](docs/INDEX.md) untuk melihat daftar lengkap endpoint beserta deskripsinya.
+
+---
+
+## Autentikasi
+
+Token disimpan di file `.env`:
+
+```env
+TOKEN=<base64 dari username:password>
+```
+
+Gunakan sebagai header HTTP:
+
+```
+Authorization: Basic <TOKEN>
+```
+
+---
+
+## ⚠️ ATURAN WAJIB UNTUK AI — Konfirmasi Sebelum Menghapus Data
+
+> **AI HARUS SELALU meminta konfirmasi eksplisit dari pengguna sebelum melakukan operasi penghapusan data di Odoo.**
+
+Setiap kali AI menginterpretasikan bahwa pengguna ingin menghapus data (menggunakan endpoint `DELETE /api/v1/unlink`), AI **wajib** menampilkan prompt konfirmasi terlebih dahulu dan **menunggu persetujuan** sebelum menjalankan request.
+
+### Contoh Format Konfirmasi
+
+Sebelum menghapus, AI harus menampilkan pesan seperti ini dan menunggu respons pengguna:
+
+---
+
+> **Konfirmasi Penghapusan Data**
+>
+> Anda akan menghapus data berikut secara **permanen** dari Odoo:
+>
+> - **Model:** `nama.model`
+> - **Record:** ID `[x, y, z]` — *nama record jika diketahui*
+>
+> Penghapusan tidak dapat dibatalkan.
+>
+> Apakah Anda yakin ingin melanjutkan?
+>
+> **[ Ya, Hapus ]** &nbsp;&nbsp; **[ Batal ]**
+
+---
+
+### Operasi yang Memerlukan Konfirmasi
+
+| Operasi | Endpoint | Wajib Konfirmasi |
+|---------|----------|-----------------|
+| Hapus record | `DELETE /api/v1/unlink` | **Ya** |
+| Arsipkan record | `PUT /api/v1/write` dengan `active: false` | Disarankan |
+| Hapus massal | `DELETE /api/v1/unlink` dengan banyak ID | **Ya, tampilkan jumlah dan daftar record** |
+
+### Operasi yang TIDAK Memerlukan Konfirmasi
+
+Operasi baca (`GET`) dan tulis (`POST`/`PUT`) untuk membuat atau memperbarui data dapat dilakukan langsung tanpa konfirmasi, kecuali diminta oleh pengguna.
+
+---
+
+## Referensi Cepat
+
+| Kebutuhan | Endpoint |
+|-----------|----------|
+| Cari record | `GET /api/v1/search_read/{model}` |
+| Baca detail by ID | `GET /api/v1/read/{model}` |
+| Buat record baru | `POST /api/v1/create/{model}` |
+| Update record | `PUT /api/v1/write/{model}` |
+| **Hapus record** | `DELETE /api/v1/unlink/{model}` ⚠️ Konfirmasi dulu |
+| Panggil method | `POST /api/v1/call/{model}/{method}` |
