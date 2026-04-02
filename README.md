@@ -18,7 +18,6 @@ Server target: `https://odoo.cantum-ypii.com`
 
 ```
 odoo-mcp/
-├── .env                  ← Kredensial autentikasi (TOKEN)
 ├── README.md             ← File ini
 └── docs/
     ├── INDEX.md          ← Indeks semua endpoint Model API
@@ -40,7 +39,16 @@ Mulai dari [docs/INDEX.md](docs/INDEX.md) untuk melihat daftar lengkap endpoint 
 
 ## Autentikasi
 
-Token disimpan di file `.env`:
+> **PENTING:** File `.env` **tidak tersedia di project ini** dan **tidak di-commit ke repository**.
+
+Setiap koneksi ke Odoo yang berbeda memiliki folder dan file `.env`-nya masing-masing. Struktur per-koneksi:
+
+```
+<nama-koneksi>/
+└── .env    ← Kredensial khusus untuk koneksi ini
+```
+
+Format isi file `.env`:
 
 ```env
 TOKEN=<base64 dari username:password>
@@ -51,6 +59,27 @@ Gunakan sebagai header HTTP:
 ```
 Authorization: Basic <TOKEN>
 ```
+
+**AI tidak memiliki akses ke file `.env` secara otomatis.** Pengguna harus menyediakan nilai `TOKEN` secara langsung di chat window setiap kali memulai sesi atau berpindah koneksi Odoo.
+
+---
+
+## Dokumentasi REST API Lengkap (URL_DOC)
+
+> **Dokumentasi di project ini tidak mencakup semua endpoint yang tersedia.**
+
+Setiap file `.env` menyertakan variabel `URL_DOC` yang mengarah ke dokumentasi REST API lengkap dari server Odoo target (MuK REST interactive docs). Format:
+
+```env
+URL_DOC="https://odoo.example.com/rest/docs?template=docs_standalone"
+```
+
+**AI dapat dan sebaiknya mengakses `URL_DOC` untuk:**
+- Menemukan endpoint atau method yang tidak tercakup di dokumentasi project ini
+- Memverifikasi parameter, tipe data, dan format request yang tepat
+- Mengeksplorasi resource atau model Odoo yang belum terdokumentasi di sini
+
+Ketika pengguna memberikan nilai `URL_DOC`, AI harus menggunakannya sebagai referensi utama untuk endpoint yang tidak ditemukan di `docs/`.
 
 ---
 
