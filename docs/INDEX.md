@@ -2,7 +2,6 @@
 
 Dokumentasi endpoint kategori **Model** dari MuK REST API for Odoo.
 
-Server: `https://odoo.cantum-ypii.com`  
 Versi API: `1.0.0 (OAS3)`  
 Sumber: `controllers/models.py`
 

@@ -2,7 +2,7 @@
 
 Project ini bertujuan menjadi **panduan referensi bagi AI** agar dapat berinteraksi dengan server Odoo melalui REST API secara efektif. Semua informasi di sini ditujukan untuk membantu AI memahami endpoint yang tersedia, cara autentikasi, format request/response, dan batasan operasional yang harus dipatuhi.
 
-Server target: `https://odoo.cantum-ypii.com`
+> Dokumentasi ini berlaku untuk **semua server Odoo** yang menggunakan modul **[MuK REST](https://muk-it.com/muk-rest)**. Tidak terikat pada server tertentu — konfigurasi koneksi disimpan di file `.env` masing-masing.
 
 ---
 
